@@ -108,3 +108,10 @@ README.md
 ```
 
 Phone-side temporary files: `/data/local/tmp/hidkb-lib.sh`, `/data/local/tmp/hidkb-stream.sh`, `/data/local/tmp/hidkb-stream.log`, `/data/local/tmp/hidkb-nap.fifo`, `/data/local/tmp/hidkb-stream.pid`.
+
+
+
+## notes
+This was a little program that i've been using for a while and it's now good enough to publish.  
+**Like 90% of the code here is vibe coded sloppity slop** built by Sonnet 5.5, Sol 6.1 and finally Deepseek V4.1 Flash 1214.  
+This project was inspired by [this](https://github.com/RemiPelloux/android-hid-kb)
