@@ -1,8 +1,8 @@
 # S5 Keyboard & Mouse Mirror
 
-Real-time keyboard and mouse mirroring from a Windows PC to a rooted Android phone that acts as a **USB HID keyboard + mouse** for a Nintendo Switch 2 (or any other USB host the phone is plugged into).
+Real-time keyboard and mouse mirroring from a Windows PC to a rooted Android phone that acts as a **USB HID keyboard + mouse** for any USB host the phone is plugged into.
 
-The PC app captures physical input, sends compact HID reports to the phone over ADB (Wi-Fi or USB), and the phone writes them straight to its kernel HID gadget nodes (`/dev/hidg0` keyboard, `/dev/hidg1` mouse). Keyboard and mouse mirroring toggle independently.
+The PC app captures physical input, sends compact HID reports to the phone over ADB, and the phone writes them straight to its kernel HID gadget nodes (`/dev/hidg0` keyboard, `/dev/hidg1` mouse). Keyboard and mouse mirroring toggle independently.
 
 > **Not tied to the Galaxy S5.** It was developed and tested on an S5, but the name is historical: the code works with **any** rooted Android device whose kernel exposes a compatible USB HID gadget (see [Compatibility](#compatibility)). Because stock Android kernels rarely include the HID gadget function, this **likely requires a custom kernel** with `f_hid` enabled and configured.
 
@@ -12,7 +12,7 @@ The PC app captures physical input, sends compact HID reports to the phone over 
 - **Mouse mirroring** (`Ctrl+Alt+N`): sends the mouse's own **raw, unaccelerated counts** (via Windows Raw Input) for movement, plus the five buttons and vertical wheel. Windows pointer acceleration is not applied; the target host applies its own pointer speed, just like for a real USB mouse. High-polling-rate mice are coalesced to what the ADB link and `hidg1` can carry.
 - **Independent toggles** with global hotkeys, plus a per-device **Capture** option (while ON, input is swallowed on the PC and goes only to the target).
 - **Mouse speed multiplier** (default `1.0` = raw passthrough) if the target cursor feels too slow or too fast.
-- **Loopback-safe testing**: if the phone is plugged into the PC instead of the Switch, its HID output arrives in Windows; the app detects the phone's USB VID/PID and suppresses/echo-matches its own output so there is no feedback loop, and prefers USB ADB automatically when available (lower lag).
+- **Loopback-safe testing**: if the phone is plugged into the PC, its HID output arrives in Windows; the app detects the phone's USB VID/PID and suppresses/echo-matches its own output so there is no feedback loop.
 - Pure Python standard library on the PC (tkinter GUI + `ctypes` Win32 hooks/raw input); no external Python packages. Phone side is a tiny mksh script with no dependencies.
 
 ## Compatibility
@@ -91,7 +91,7 @@ If the phone's USB cable is attached to the PC (as during setup), its HID output
 ## Troubleshooting
 
 - **Cursor too slow / too fast on the target**: adjust the mouse speed multiplier (1.0 is raw). High-DPI mice may need a lower value; a low sensitivity setting on the target may need a higher one.
-- **Laggy mouse**: the phone's HID output over Wi-Fi ADB depends on Wi-Fi latency; when the phone is on the PC, the app prefers USB ADB automatically. For Switch use, Wi-Fi ADB is the only path (the USB port is feeding the Switch), so keep the phone and PC on a stable, low-latency network.
+- **Laggy mouse**: the phone's HID output over Wi-Fi ADB depends on Wi-Fi latency; when the phone is on the PC, the app prefers USB ADB automatically. So keep the phone and PC on a stable, low-latency network.
 - **`adb connect` / `get-state` fails**: make sure ADB debugging is authorized on the phone (accept the RSA prompt, or use `adb connect <ip>:5555` once manually), and that the phone is reachable on the network.
 - **Phone stream did not become ready**: check the log shown by the app; the phone-side log is `/data/local/tmp/hidkb-stream.log` (readable as root).
 - **Mouse mirroring unavailable**: the phone's kernel did not expose `/dev/hidg1`; only keyboard mirroring is possible.
@@ -108,9 +108,3 @@ README.md
 ```
 
 Phone-side temporary files: `/data/local/tmp/hidkb-lib.sh`, `/data/local/tmp/hidkb-stream.sh`, `/data/local/tmp/hidkb-stream.log`, `/data/local/tmp/hidkb-nap.fifo`, `/data/local/tmp/hidkb-stream.pid`.
-
-## Notes
-
-- Mouse movement is intentionally raw and unaccelerated; acceleration/smoothing is left to the target host. If you want a different sensitivity, use the speed multiplier for a linear change.
-- The original `s5-keyboard` / `s5_keyboard_app.py` tools this was derived from are not part of this repository.
-- No license file is included yet; add one (e.g. MIT) before or after publishing if you want to specify terms.
